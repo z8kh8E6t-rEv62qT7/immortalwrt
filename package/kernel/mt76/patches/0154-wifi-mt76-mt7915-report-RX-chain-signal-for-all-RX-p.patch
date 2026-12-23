@@ -28,7 +28,7 @@ Signed-off-by: Sasha Levin <sashal@kernel.org>
  		if (v0 & MT_PRXV_HT_AD_CODE)
  			status->enc_flags |= RX_ENC_FLAG_LDPC;
  
--		status->chains = mphy->antenna_mask;
+-		status->chains = mphy->chainmask >> (status->phy_idx * dev->chainshift);
 +		status->chains = mt7915_band_chainmask(phy);
  		status->chain_signal[0] = to_rssi(MT_PRXV_RCPI0, v1);
  		status->chain_signal[1] = to_rssi(MT_PRXV_RCPI1, v1);

@@ -596,7 +596,7 @@ Signed-off-by: StanleyYP Wang <StanleyYP.Wang@mediatek.com>
  };
  
  struct reg_band {
-@@ -33,6 +41,57 @@ struct reg_band {
+@@ -33,6 +41,55 @@ struct reg_band {
  #define TM_REG_MAX_ID	20
  static struct reg_band reg_backup_list[TM_REG_MAX_ID];
  
@@ -626,10 +626,8 @@ Signed-off-by: StanleyYP Wang <StanleyYP.Wang@mediatek.com>
 +{
 +	struct mt76_testmode_data *td = &phy->mt76->test;
 +	struct mt7915_dev *dev = phy->dev;
-+	u8 band_idx = phy->mt76->band_idx;
-+	u32 chainmask = phy->mt76->chainmask;
++	u32 chainmask = mt7915_band_chainmask(phy);
 +
-+	chainmask = chainmask >> (dev->chainshift * band_idx);
 +	if (td->tx_antenna_mask & ~chainmask) {
 +		dev_err(dev->mt76.dev,
 +			"tx antenna mask %d exceeds hardware limitation (chainmask %d)\n",
@@ -1900,24 +1898,21 @@ Signed-off-by: StanleyYP Wang <StanleyYP.Wang@mediatek.com>
  		mt7915_tm_update_params(phy, changed);
  	}
  
-@@ -780,10 +1782,8 @@ mt7915_tm_set_params(struct mt76_phy *mp
+@@ -780,8 +1780,8 @@ mt7915_tm_set_params(struct mt76_phy *mp
  {
  	struct mt76_testmode_data *td = &mphy->test;
  	struct mt7915_phy *phy = mphy->priv;
--	struct mt7915_dev *dev = phy->dev;
--	u32 chainmask = mphy->chainmask, changed = 0;
--	bool ext_phy = phy != &dev->phy;
+-	u32 chainmask = mt7915_band_chainmask(phy), changed = 0;
 -	int i;
 +	u32 changed = 0;
 +	int i, ret;
  
  	BUILD_BUG_ON(NUM_TM_CHANGED >= 32);
  
-@@ -791,9 +1791,9 @@ mt7915_tm_set_params(struct mt76_phy *mp
+@@ -789,8 +1789,9 @@ mt7915_tm_set_params(struct mt76_phy *mp
  	    td->state == MT76_TM_STATE_OFF)
  		return 0;
  
--	chainmask = ext_phy ? chainmask >> dev->chainshift : chainmask;
 -	if (td->tx_antenna_mask > chainmask)
 -		return -EINVAL;
 +	ret = mt7915_tm_check_antenna(phy);
