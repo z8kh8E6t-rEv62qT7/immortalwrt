@@ -180,6 +180,7 @@ sub mconf_depends {
 		}
 		if ($flags =~ /\+/) {
 			my $vdep = $vpackage{$depend};
+			my $dep_condition = $condition;
 			if ($vdep) {
 				my @vdeps;
 
@@ -194,10 +195,13 @@ sub mconf_depends {
 
 				$depend = shift @vdeps;
 
-				if (@vdeps > 1) {
-					$condition = ($condition ? "$condition && " : '') . join("&&", map { "PACKAGE_$_<PACKAGE_$pkgname" } @vdeps);
-				} elsif (@vdeps > 0) {
-					$condition = ($condition ? "$condition && " : '') . "PACKAGE_${vdeps[0]}<PACKAGE_$pkgname";
+				if (@vdeps) {
+					my $prefix = $condition ? "$condition && " : '';
+					$condition = $prefix . join("&&", map { "PACKAGE_$_<PACKAGE_$pkgname" } @vdeps);
+
+					# Inherited dependencies must not reference the consumer itself.
+					# An alternative provider satisfies them up to its tristate level.
+					$dep_condition = $prefix . join("&&", map { "!PACKAGE_$_" } @vdeps);
 				}
 			}
 
@@ -205,7 +209,7 @@ sub mconf_depends {
 			# thus if FOO depends on other config options, these dependencies
 			# will not be checked. To fix this, we simply emit all of FOO's
 			# depends here as well.
-			$package{$depend} and push @t_depends, [ $package{$depend}->{depends}, $condition ];
+			$package{$depend} and push @t_depends, [ $package{$depend}->{depends}, $dep_condition ];
 
 			$m = "select";
 			next if $only_dep;
