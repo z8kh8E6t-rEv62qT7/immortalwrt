@@ -84,6 +84,44 @@
 	status = "okay";
 };
 
+&pcie0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pcie0_rst_pins>;
+	status = "okay";
+
+	pcie@0,0 {
+		reg = <0x0000 0 0 0 0>;
+		wifi@0,0 {
+			compatible = "mediatek,mt76";
+			reg = <0x0000 0 0 0 0>;
+		};
+	};
+};
+
+&pcie1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pcie1_rst_pins>;
+	status = "okay";
+
+	pcie@1,0 {
+		reg = <0x0800 0 0 0 0>;
+		wifi@1,0 {
+			compatible = "mediatek,mt76";
+			reg = <0x0000 0 0 0 0>;
+		};
+	};
+};
+
+&usb0 {
+	mediatek,u3p-dis-msk = <0x1>;
+	mediatek,u2p-dis-msk = <0x1>;
+	status = "okay";
+};
+
+&usb_phy {
+	status = "okay";
+};
+
 &npu {
 	status = "okay";
 };
@@ -100,6 +138,11 @@
 	status = "okay";
 };
 
+&gsw_port1 {
+	status = "okay";
+	label = "lan1";
+};
+
 &gsw_phy1 {
 	pinctrl-names = "gbe-led";
 	pinctrl-0 = <&gswp1_led0_pins>;
@@ -109,30 +152,6 @@
 &gsw_phy1_led0 {
 	status = "okay";
 	active-low;
-};
-
-&gsw_port2 {
-	status = "disabled";
-};
-
-&gsw_port3 {
-	status = "disabled";
-};
-
-&gsw_port4 {
-	status = "disabled";
-};
-
-&gsw_phy2 {
-	status = "disabled";
-};
-
-&gsw_phy3 {
-	status = "disabled";
-};
-
-&gsw_phy4 {
-	status = "disabled";
 };
 
 &mdio_0 {
